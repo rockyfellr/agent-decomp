@@ -1,28 +1,24 @@
 # Causal Decomposition of LLM Agent Failure via Oracle-State Intervention
 
-[![ACL Anthology](https://img.shields.io/badge/ACL_Anthology-REALM_2026-ED1C24)](https://aclanthology.org/2026.realm-1.6/)
+[![EMNLP 2026](https://img.shields.io/badge/EMNLP_2026-REALM_Workshop-ED1C24)](https://aclanthology.org/2026.realm-1.6/)
 [![NeurIPS 2026](https://img.shields.io/badge/NeurIPS_2026-Workshop_Poster-5B2C8D)](https://neurips.cc/virtual/2026/loc/sydney/172976)
 
-This is the code for our REALM 2026 paper, which we also presented as a poster at the NeurIPS 2026 workshop *Who Verifies the Agents?*
+Leqi Jia, Muhammad Saadat, Marlin Wong, Adithya Venkatesh, Kiran Nijjer
 
-The usual story about long-horizon agents is that they fail because of context. The history gets long, the useful parts get buried, and so most fixes are about compressing, filtering or retrieving it better. We wanted to check this directly. We take a WebArena agent at the step where it goes wrong, throw away its history, hand it the true state of the task (written by a separate oracle model that can see the live page), and let it keep going. If context were the problem, it should recover.
+## Abstract
 
-It mostly doesn't. Over 420 failed trajectories from Qwen3.5-27B and GPT-5.2, fixing the context after the failure recovers fewer than 10% of them, and most failures stick around even when the environment is restored too. Keeping an oracle state up to date from the very first step does help, by 19 to 38%, and the help grows as tasks get longer. So context matters, but patching it after the fact rarely saves the run. The rest is planning and execution.
+LLM agents degrade as trajectories lengthen, motivating current research on context management methods that compress, filter, or restructure history. All of these methods share the untested assumption that context degradation is the primary bottleneck of agentic systems. To test this hypothesis, we introduce an oracle-state intervention framework that decomposes agent failure modes, isolates context as a causal variable by replacing a failing agent's accumulated history with ground-truth structured state, and measures recovery. Across 420 failed WebArena trajectories with two models (Qwen3.5-27B and GPT-5.2), we find that context management is effective but not in the way commonly assumed in recent literature. In the default WebArena Qwen and GPT configurations, replacing context after failure recovers under 10% of failed trajectories. Additionally, independent human annotators attribute only 11.7% of failures to context-caused errors. The remaining 58–74% of failures persist even after both context and environment are restored, and the convergence between intervention-based and human-attribution estimates suggests that context availability explains only a minority of failures. Yet continuous oracle state throughout the trajectory improves success by 19-38%, and the gap between oracle-maintained and self-generated state widens from 7% to 18% as trajectories lengthen. This causal intervention framework reveals that post hoc context repair rarely rescues failed agents, while continuously maintained privileged state improves long horizon execution. Moreover, our findings suggest that progress on agentic systems will require improving planning and execution capabilities alongside context engineering, rather than treating context quality as the dominant bottleneck.
 
-![Success rate vs trajectory length](paper/figures/raw_acc_by_length.png)
-
-Plain Qwen3.5-27B on our task suite. Past 10 steps it rarely finishes.
-
-## Repository Layout
+## Repository Structure
 
 ```
 agent/       ReAct and StateAct agents
-oracle/      oracle state generation (Claude Sonnet 4.6)
-harness/     runs every condition: raw, self-generated state, oracle, env-only, baselines
-baselines/   sliding window, observation masking, ACON, AgentDiet, perfect retrieval
-annotator/   the Gradio app we used to label the critical step and failure cause
-scripts/     environment setup, batch runners and analysis
-webarena/    vendored WebArena browser environment and evaluators
+oracle/      Oracle state generation (Claude Sonnet 4.6)
+harness/     Evaluation harness for all experimental conditions
+baselines/   Sliding window, observation masking, ACON, AgentDiet, perfect retrieval
+annotator/   Annotation interface for critical-step and failure attribution labels
+scripts/     Environment setup, batch runners, and analysis
+webarena/    Vendored WebArena browser environment and evaluators
 ```
 
 ## Setup
@@ -34,7 +30,7 @@ pip install -r requirements.txt
 playwright install chromium
 ```
 
-We self-host four of the WebArena sites (Shopping, Shopping Admin, Reddit, GitLab) with `scripts/setup_webarena.sh`, but any WebArena deployment works. Put the site URLs and your `OPENROUTER_API_KEY` in a `.env` at the repo root. Trajectories come from `python -m agent.run_batch`, Experiment 3 and the baselines from `scripts/run_condition_batch.py --condition <name>`, and `scripts/run_remaining.sh` runs the whole pipeline.
+Experiments use the Shopping, Shopping Admin, Reddit, and GitLab environments from WebArena; `scripts/setup_webarena.sh` deploys them with Docker. Site URLs and `OPENROUTER_API_KEY` are read from a `.env` file at the repository root.
 
 ## Citation
 
@@ -42,16 +38,18 @@ We self-host four of the WebArena sites (Shopping, Shopping Admin, Reddit, GitLa
 @inproceedings{jia-etal-2026-causal,
     title = "Causal Decomposition of {LLM} Agent Failure via Oracle-State Intervention",
     author = "Jia, Leqi and Saadat, Muhammad and Wong, Marlin and Venkatesh, Adithya and Nijjer, Kiran",
-    booktitle = "Proceedings of the Second Workshop for Research on Agent Language Models (REALM 2026)",
+    editor = "Kamalloo, Ehsan and Gontier, Nicolas and Rozanov, Nikolai and Hashemzadeh, Maryam and Arora, Akhil",
+    booktitle = "Proceedings of the Second Workshop for {RE}search on Agent Language Models ({REALM} 2026)",
     month = oct,
     year = "2026",
     address = "Budapest, Hungary",
     publisher = "Association for Computational Linguistics",
     url = "https://aclanthology.org/2026.realm-1.6/",
+    doi = "10.18653/2026.realm-1.6",
     pages = "68--85",
 }
 ```
 
 ## License
 
-MIT
+This project is released under the MIT License.
