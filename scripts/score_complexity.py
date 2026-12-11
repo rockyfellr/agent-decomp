@@ -33,7 +33,7 @@ def score_task(config: dict) -> dict:
     program_html = eval_info.get("program_html", [])
     reference_url = eval_info.get("reference_url", "")
 
-    # --- Filter: only allowed sites ---
+    # Filter: only allowed sites
     for s in sites:
         if s not in ALLOWED_SITES:
             return None

@@ -1,26 +1,8 @@
-"""Resolve a single primary t* per trajectory.
+"""Pick one primary t* per trajectory.
 
-Per proposal §2.2:
-  - When two annotators disagree, run intervention at both, report the
-    later step as the primary result (conservative — less recovery time).
-  - Earlier step is reported as the upper bound on alpha_context.
-
-Output:
-  experiments/tstar_resolved.json
-  {
-    "<task_id>": {
-      "primary_t_star": int,        # later of the pair, or sole annotator
-      "earlier_t_star": int|None,   # earlier of the pair (upper bound), None if singleton
-      "annotators": [str, ...],     # who labelled this trajectory
-      "classifications": {ann: cls},# their failure_classification calls
-      "trajectory_total_steps": int,
-      "consensus_class": str|None   # majority class, or None if tied
-    }, ...
-  }
-
-Singleton-annotated trajectories pass through with primary = annotator's t*.
-Trajectories where one annotator marked t*=0 are kept; t*=0 means the agent
-was unrecoverable from step 1, so the intervention is at step 1 in practice.
+When two annotators disagree, the later step is the primary t* and the
+earlier one gives the upper bound on alpha_context. t*=0 is kept (the
+intervention then happens at step 1). Writes experiments/tstar_resolved.json.
 """
 import json
 import os

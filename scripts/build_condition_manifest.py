@@ -1,24 +1,10 @@
-"""Build a per-condition manifest for any experimental condition.
-
-Generic counterpart to `scripts/build_exp3_raw_manifest.py`. Expects a
-directory of trajectory JSON files (typically `experiments/<exp_id>/<cond>/data/`
-or `experiments/baselines/<method>/data/`) and emits the same three sidecar
-artifacts (manifest.csv, results.json, skipped.csv) under `--out-dir`, with
-the supplied condition / experiment_id stamped into every row.
+"""Build manifest.csv, results.json and skipped.csv for a condition.
 
 Usage:
     python scripts/build_condition_manifest.py \\
         --data-dir experiments/exp3/self_generated/data \\
         --out-dir experiments/exp3/self_generated \\
         --condition self_generated --experiment-id exp3
-
-    python scripts/build_condition_manifest.py \\
-        --data-dir experiments/baselines/acon/data \\
-        --out-dir experiments/baselines/acon \\
-        --condition acon --experiment-id baselines
-
-The output schema is defined once in `scripts/_manifest_lib.py` -- every
-condition's manifest is column-compatible with every other.
 """
 from __future__ import annotations
 

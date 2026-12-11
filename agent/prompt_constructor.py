@@ -1,23 +1,7 @@
-"""CoT prompt constructor, simplified from upstream WebArena.
+"""CoT prompt constructor, cut down from upstream WebArena.
 
-Upstream's `agent/prompts/prompt_constructor.py` supports multiple providers
-(OpenAI chat, OpenAI completion, HuggingFace Llama-2) and pulls in an
-`llms/` package we do not vendor. We only ever talk to OpenRouter in the
-chat-completions format, so this is a thin rewrite that:
-
-  1. Loads the same JSON prompt template format upstream uses.
-  2. Builds an OpenRouter chat-messages list (system intro, few-shot pairs,
-     user turn with observation + url + objective + previous action).
-  3. Truncates the current observation to max_obs_length tokens using the
-     cl100k_base tokenizer (approximates any chat model's tokenizer well
-     enough for budget bookkeeping; trajectories/SPEC.md stores the
-     post-truncation text so it is reproducible).
-  4. Extracts the action from the model response using the
-     `action_splitter` from the template's meta_data.
-
-Keeping the JSON template format compatible with upstream means we can
-drop in any of upstream's p_cot_* templates later without touching this
-file — only the JSON changes.
+Uses upstream's JSON prompt templates but only builds OpenRouter chat
+messages. Observations are truncated to max_obs_length cl100k tokens.
 """
 from __future__ import annotations
 
@@ -57,7 +41,7 @@ def truncate_observation(obs: str, max_obs_length: int) -> str:
     """Truncate an accessibility-tree observation to max_obs_length tokens.
 
     `max_obs_length` matches upstream's --max_obs_length flag and is also
-    what trajectories/SPEC.md records per episode. The truncated string is
+    what the trajectory schema records per episode. The truncated string is
     what the agent actually sees and what we persist, so the oracle and Exp
     1 replay reproduce the agent's exact view.
     """

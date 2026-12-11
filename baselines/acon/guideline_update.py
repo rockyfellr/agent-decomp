@@ -67,7 +67,7 @@ def optimize_guidelines_round(
     Sequentially apply guideline updates for each pair that qualifies.
 
     Version increments once per pair processed (including skipped pairs if you
-    want strict counting — here we increment only when the guideline text
+    want strict counting - here we increment only when the guideline text
     changes or an LLM call was made).
     """
     text = state.text

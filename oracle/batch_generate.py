@@ -58,7 +58,7 @@ def process_trajectory(traj: dict, use_stub: bool, output_dir: str) -> tuple[int
     task_goal = traj["intent"]
     total_steps = traj["total_steps"]
 
-    # filter to real step entries only — evaluator error objects lack a 't' field
+    # filter to real step entries only - evaluator error objects lack a 't' field
     steps = [s for s in traj["steps"] if "t" in s]
 
     target_ts = evenly_spaced_steps(total_steps, K_STEPS)

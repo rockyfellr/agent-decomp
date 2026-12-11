@@ -103,7 +103,7 @@ def perfect_retrieve_context(
 
     - **Corpus**: one chunk per prior step with ``step['t'] < t`` (strict past).
     - **Query**: embedding of the logged ground-truth for this step (``action``,
-      else ``thought``, else truncated ``raw_prediction``) — oracle.
+      else ``thought``, else truncated ``raw_prediction``) - oracle.
 
     Returns the top-``k`` past chunks by cosine similarity, assembled in
     chronological order (increasing ``t``).

@@ -1,21 +1,8 @@
-"""StateAct agent loop.
+"""StateAct agent (Exp 3 self-generated condition).
 
-Variant of the ReAct agent where the model produces a structured state
-summary S_t = (g, P_t, R_t, e_t, C, F_t, K_t) at every step before
-deciding its action.  The state summary is self-generated (not oracle)
-and is fed back into the prompt on subsequent steps so the agent
-maintains an explicit running belief about task progress.
-
-This is the "self_generated" condition in Experiment 3.  The oracle
-external condition uses the same structured format but injects it from
-an external oracle model (see harness/evaluator.py run_episode with
-condition="oracle_external").
-
-The loop is intentionally parallel to react_agent.py so both can be
-compared fairly; differences are:
-  1. Uses the p_stateact.json prompt (two-phase: state then action).
-  2. Extracts and stores the <state>...</state> block each step.
-  3. Feeds accumulated state summaries back into the prompt as context.
+Same loop as react_agent.py, but the model writes a <state> block with
+S_t = (g, P_t, R_t, e_t, C, F_t, K_t) before each action, and earlier
+states are fed back into the prompt.
 """
 from __future__ import annotations
 
@@ -79,7 +66,7 @@ class StateActConfig:
 
 @dataclass
 class StateActResult:
-    """In-memory mirror of a trajectories/SPEC.md record for StateAct."""
+    """In-memory mirror of a trajectory record for StateAct."""
     task_id: int
     config_file: str
     sites: list[str]
@@ -201,7 +188,7 @@ def _is_repeat(a: str, b: str) -> bool:
 def run_stateact_episode(
     cfg: StateActConfig, *, out_path: str | Path | None = None
 ) -> StateActResult:
-    """Run one task with the StateAct agent and return a SPEC.md-shaped result.
+    """Run one task with the StateAct agent and return a schema-shaped result.
 
     Identical control flow to react_agent.run_episode except:
     - The prompt includes accumulated state summaries from prior steps.

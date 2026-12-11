@@ -1,15 +1,6 @@
-"""
-Metrics for LLM agent failure decomposition experiments.
+"""Metrics: alpha decomposition, Cohen's kappa, Gamma(L), delta_synth.
 
-Functions:
-    compute_alpha_decomposition -- failure attribution into context/env/capability
-    compute_cohens_kappa        -- inter-annotator agreement
-    compute_gamma_L             -- context gap by trajectory length bin
-    compute_delta_synth         -- self-synthesis degradation gap by length bin
-
-This module is the single source of truth for the proposal-defined length
-bins (Section 2.4): <=10, 11-20, 21-40, 41-80. Trajectories outside that
-range get None from `_length_bin` and are dropped from per-bin aggregates.
+Length bins are <=10, 11-20, 21-40, 41-80; anything longer is dropped.
 """
 from __future__ import annotations
 
@@ -17,18 +8,14 @@ import math
 from collections import Counter
 
 
-# ---------------------------------------------------------------------------
 # Length-bin constants (single source of truth for the whole repo)
-# ---------------------------------------------------------------------------
 
 LENGTH_BINS: list[str] = ["<=10", "11-20", "21-40", "41-80"]
 
 _LENGTH_BIN_ORDER: dict[str, int] = {b: i for i, b in enumerate(LENGTH_BINS)}
 
 
-# ---------------------------------------------------------------------------
 # Internals
-# ---------------------------------------------------------------------------
 
 def _wilson_ci(successes: int, n: int, z: float = 1.96) -> tuple[float, float]:
     """Wilson score 95% confidence interval for a proportion."""
@@ -126,9 +113,7 @@ def _bool_acc(results: list[dict]) -> float | None:
     return round(sum(1 for r in results if r["success"]) / len(results), 4)
 
 
-# ---------------------------------------------------------------------------
 # Public API
-# ---------------------------------------------------------------------------
 
 def compute_alpha_decomposition(full_results: list[dict], env_results: list[dict]) -> dict:
     """
@@ -218,7 +203,7 @@ def compute_cohens_kappa(annotations_1: list[str], annotations_2: list[str]) -> 
     p_e = sum((count_1[c] / n) * (count_2[c] / n) for c in categories)
 
     if p_e == 1.0:
-        # all labels identical across both annotators — kappa undefined, return 0
+        # all labels identical across both annotators - kappa undefined, return 0
         return 0.0
 
     return round((p_o - p_e) / (1.0 - p_e), 4)

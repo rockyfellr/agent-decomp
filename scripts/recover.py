@@ -1,34 +1,17 @@
 #!/usr/bin/env python3
-"""Recovery orchestrator after the OpenRouter-out batch.
+"""Rerun everything that crashed when OpenRouter credits ran out.
 
-What it does, in order, with a hard total-spend cap (default $50):
-
-  Stage 0  smoke-check: read budget+cost-log, alert if first chunk produces
-           no spend (signals OpenRouter still empty).
-  Stage 1  quarantine every file with stop_reason='crash' under
-           {trajectories/data, experiments/oracle_baseline, experiments/ablations,
-            experiments/exp3/oracle_external/data, experiments/sensitivity}/_crashed_<ts>/
-  Stage 2  re-roll trajectories (chunked; cost-checked between chunks)
-  Stage 3  generate t*-specific oracle states (Sonnet)
-  Stage 4  Exp 1 oracle/env-only interventions
-  Stage 5  free analysis: build_tstar_resolved, kappa, alpha
-  Stage 6  five baselines (sliding_window / obs_masking / acon / agentdiet / perfect_retrieval)
-  Stage 7  Exp 3 self-generated state (StateAct full suite)
-  Stage 8  Exp 3 oracle-external (refills the 21 quarantined + the rest of the manifest)
-  Stage 9  ablations (per-field oracle drops)
-  Stage 10 sensitivity (25/50/75% interventions)
-  Stage 11 free analysis: gamma, baselines table, delta_synth
-
-Stops cleanly between stages once cumulative spend on this invocation
-exceeds --cap. Re-run with the same command to continue (every stage is
-idempotent — outputs already on disk are skipped).
+Quarantines crashed outputs, then reruns trajectories, t* oracles, Exp 1
+interventions, baselines, Exp 3, ablations and sensitivity, followed by the
+analysis scripts. Stops between stages once spend passes --cap. Stages skip
+outputs already on disk, so rerunning the same command resumes.
 
 Usage:
-  python scripts/recover.py                         # default $50 cap
-  python scripts/recover.py --cap 100               # higher cap
-  python scripts/recover.py --skip-quarantine       # resume mode (don't re-quarantine)
-  python scripts/recover.py --chunk-size 20         # bigger trajectory chunks
-  python scripts/recover.py --only-stages 2,3,4     # run a subset
+  python scripts/recover.py                       # $50 cap
+  python scripts/recover.py --cap 100
+  python scripts/recover.py --skip-quarantine     # resume
+  python scripts/recover.py --chunk-size 20
+  python scripts/recover.py --only-stages 2,3,4
 """
 
 import argparse
@@ -127,9 +110,7 @@ def run_subproc(label, argv, baseline, cap, env_extra=None):
     return ("ok" if proc.returncode == 0 else f"rc={proc.returncode}"), delta
 
 
-# ---------------------------------------------------------------------------
 # Quarantine
-# ---------------------------------------------------------------------------
 
 QUARANTINE_DIRS = {
     "trajectories/data":                          "trajectory",
@@ -213,9 +194,7 @@ def crashed_trajectory_ids():
     return sorted(crashed - valid)
 
 
-# ---------------------------------------------------------------------------
 # Pipeline definition
-# ---------------------------------------------------------------------------
 
 def baseline_stage(cond):
     out_dir = f"experiments/baselines/{cond}/data"
@@ -271,31 +250,31 @@ PIPELINE.append((3, "tstar-oracles", ["python", "scripts/generate_tstar_oracles.
 # Stage 4
 PIPELINE.append((4, "interventions", ["python", "scripts/run_oracle_baseline.py"]))
 
-# Stage 5 — free
+# Stage 5 - free
 PIPELINE.append((5, "tstar-resolved", ["python", "scripts/build_tstar_resolved.py"]))
 PIPELINE.append((5, "compute-kappa", ["python", "scripts/compute_kappa.py"]))
 PIPELINE.append((5, "compute-alpha", ["python", "scripts/compute_alpha.py"]))
 
-# Stage 6 — baselines
+# Stage 6 - baselines
 for cond in ["sliding_window", "observation_masking", "acon", "agentdiet", "perfect_retrieval"]:
     for label, argv in baseline_stage(cond):
         PIPELINE.append((6, label, argv))
 
-# Stage 7 — self-generated state
+# Stage 7 - self-generated state
 for label, argv in condition_stage("self_generated", "experiments/exp3/self_generated"):
     PIPELINE.append((7, label, argv))
 
-# Stage 8 — oracle external
+# Stage 8 - oracle external
 for label, argv in condition_stage("oracle_external", "experiments/exp3/oracle_external"):
     PIPELINE.append((8, label, argv))
 
-# Stage 9 — ablations
+# Stage 9 - ablations
 PIPELINE.append((9, "ablations", ["python", "scripts/run_ablations.py"]))
 
-# Stage 10 — sensitivity
+# Stage 10 - sensitivity
 PIPELINE.append((10, "sensitivity", ["python", "scripts/run_sensitivity.py"]))
 
-# Stage 11 — final analysis
+# Stage 11 - final analysis
 PIPELINE.append((11, "compute-gamma", ["python", "scripts/compute_gamma.py"]))
 PIPELINE.append((11, "compute-alpha-human", ["python", "scripts/compute_alpha_human.py"]))
 PIPELINE.append((11, "baselines-table", ["python", "scripts/build_baselines_table.py"]))
@@ -311,9 +290,7 @@ PIPELINE.append((11, "delta-synth", [
 ]))
 
 
-# ---------------------------------------------------------------------------
 # Final post-pipeline audit
-# ---------------------------------------------------------------------------
 
 AUDIT_DIRS = [
     "trajectories/data",
@@ -352,9 +329,7 @@ def post_audit():
         log(f"  {loc:60s} total={n_total:5d}  crash={n_crash:4d}{flag}")
 
 
-# ---------------------------------------------------------------------------
 # Main
-# ---------------------------------------------------------------------------
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__,
@@ -382,14 +357,14 @@ def main():
     log(f"=========================================================")
     baseline = cost_snapshot()[2]
 
-    # Stage 1 — quarantine
+    # Stage 1 - quarantine
     if not args.skip_quarantine:
         log("\n[stage 1] quarantine crash-stop_reason files")
         moved = quarantine_crashes(RUN_ID)
         for loc, n in moved.items():
             log(f"  moved {n:4d}  {loc}")
 
-    # Stage 2 — trajectory reroll
+    # Stage 2 - trajectory reroll
     if not args.skip_reroll:
         log("\n[stage 2] trajectory reroll")
         ids = crashed_trajectory_ids()
@@ -416,7 +391,7 @@ def main():
                         log("  Top up the key, then re-run with --skip-quarantine.")
                         break
 
-    # Stages 3-11 — pipeline
+    # Stages 3-11 - pipeline
     log("\n[stages 3-11] pipeline")
     for stage_id, label, argv in PIPELINE:
         if only is not None and stage_id not in only:

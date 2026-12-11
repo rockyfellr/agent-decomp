@@ -25,9 +25,7 @@ def _make_results(successes: list[bool], condition: str, total_steps_list: list[
     ]
 
 
-# ---------------------------------------------------------------------------
 # Test compute_alpha_decomposition
-# ---------------------------------------------------------------------------
 print("=== compute_alpha_decomposition ===")
 
 # R_full = 0.6 (60/100), R_env = 0.2 (20/100)
@@ -57,9 +55,7 @@ assert negative_alpha["ci_95"]["alpha_context"][0] < 0
 print("PASS\n")
 
 
-# ---------------------------------------------------------------------------
 # Test compute_cohens_kappa
-# ---------------------------------------------------------------------------
 print("=== compute_cohens_kappa ===")
 
 annotator_1 = ["context", "context", "capability", "context", "capability"]
@@ -83,9 +79,7 @@ assert kappa_uniform == 0.0, f"expected 0.0, got {kappa_uniform}"
 print("PASS\n")
 
 
-# ---------------------------------------------------------------------------
 # Test compute_gamma_L
-# ---------------------------------------------------------------------------
 print("=== compute_gamma_L ===")
 
 # Distribute tasks across all 4 bins
@@ -118,9 +112,7 @@ assert empty_gamma == {}, f"unscored oracle rows should not produce Gamma: {empt
 print("PASS\n")
 
 
-# ---------------------------------------------------------------------------
 # Test compute_delta_synth
-# ---------------------------------------------------------------------------
 print("=== compute_delta_synth ===")
 
 self_gen_results = _make_results(

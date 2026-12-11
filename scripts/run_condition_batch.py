@@ -1,12 +1,4 @@
-"""Generic batch driver for any experimental condition.
-
-Wraps `harness.evaluator.evaluate_batch` so a single CLI can run the raw,
-self-generated, oracle_external, env_only, and the five baselines
-(sliding_window, observation_masking, acon, agentdiet, perfect_retrieval)
-on the same task suite that backs the Experiment 3 raw condition.
-
-Default task suite is the existing raw manifest (`experiments/exp3/raw/manifest.csv`),
-which is the suite contract the proposal pins for cross-condition comparison.
+"""Run any condition or baseline over the Exp 3 task suite.
 
 Usage:
     python scripts/run_condition_batch.py --condition self_generated
@@ -14,9 +6,6 @@ Usage:
         --out-dir experiments/baselines/acon/data
     python scripts/run_condition_batch.py --condition sliding_window \
         --task-ids 28 49 102
-    python scripts/run_condition_batch.py --condition perfect_retrieval \
-        --task-list experiments/exp3/raw/manifest.csv \
-        --model qwen/qwen3.5-27b
 """
 from __future__ import annotations
 

@@ -1,12 +1,4 @@
-"""
-API cost report for agent trajectory runs and oracle generation.
-
-Two cost sources:
-  1. budget.json (authoritative) — actual costs from OpenRouter usage.cost
-     field, written by run_batch.py after each episode.
-  2. Trajectory files (fallback) — estimates cost from token counts and
-     per-model pricing when budget.json is missing or for old trajectories
-     that predate the cost_usd field.
+"""API cost report. Uses budget.json, falls back to token counts.
 
 Usage:
     python scripts/calculate_costs.py
@@ -20,7 +12,7 @@ TRAJ_DIR  = os.path.join(REPO_ROOT, "trajectories", "data")
 COST_LOG  = os.path.join(REPO_ROOT, "oracle", "cost_log.json")
 BUDGET_PATH = os.path.join(REPO_ROOT, "budget.json")
 
-# $/1M tokens — fallback when cost_usd is not in trajectory steps
+# $/1M tokens - fallback when cost_usd is not in trajectory steps
 MODEL_PRICING = {
     "qwen/qwen3.5-27b":               {"input": 0.14,  "output": 0.28},
     "google/gemini-2.5-flash":        {"input": 0.075, "output": 0.30},

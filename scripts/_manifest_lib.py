@@ -60,7 +60,7 @@ def _load_trajectory(path: Path) -> dict | None:
 def _is_conformant(data: dict, path: Path) -> bool:
     """Light sanity check: required top-level fields present.
 
-    The full schema lives in `trajectories/SPEC.md` and is enforced by the
+    The full schema lives in the trajectory schema and is enforced by the
     (TBD) `trajectories/validate.py` validator. Here we only need enough
     fields to populate the manifest and downstream metrics.
     """

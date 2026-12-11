@@ -98,7 +98,7 @@ def main():
 
     rows.sort(key=lambda r: (-r[2], r[0]))
 
-    # ── Per-trajectory table ──────────────────────────────────────────────────
+    # Per-trajectory table
     col_w = 9
     header = (f'{"task":<10} {"adithya":>{col_w}} {"muhammad":>{col_w}} '
               f'{"marlin":>{col_w}} {"rocky":>{col_w}} {"spread":>6}  batch')
@@ -112,7 +112,7 @@ def main():
         print(f'task_{tid:<5} {a:>{col_w}} {m:>{col_w}} '
               f'{ma:>{col_w}} {r:>{col_w}} {spread:>6}  {batch}')
 
-    # ── Summary ───────────────────────────────────────────────────────────────
+    # Summary
     n = len(rows)
     print()
     print(f'Total trajectories with 2+ annotators: {n}')
@@ -144,7 +144,7 @@ def main():
     print(f'  Median spread: {median}')
     print(f'  Max spread:    {max(spreads)}')
 
-    # ── t*=0 section ─────────────────────────────────────────────────────────
+    # t*=0 section
     zeros = []
     for tid, anns in all_anns.items():
         zero_by = [k for k, v in anns.items() if v == 0]

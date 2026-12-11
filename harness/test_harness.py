@@ -7,9 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 from harness.evaluator import compute_metrics, run_acon_compress
 from harness.evaluator import _perfect_retrieval_policy
 
-# ---------------------------------------------------------------------------
-# compute_metrics — legacy tests (success only, no eval_score/total_steps)
-# ---------------------------------------------------------------------------
+# compute_metrics - legacy tests (success only, no eval_score/total_steps)
 
 fake_results_1 = [
     {"task_id": "task_001", "condition": "sliding_window", "success": True, "tokens_used": 3200},
@@ -26,9 +24,7 @@ print("Test 1 (mixed):", compute_metrics(fake_results_1))
 print("Test 2 (all failed):", compute_metrics(fake_results_2))
 print("Test 3 (empty):", compute_metrics(fake_results_3))
 
-# ---------------------------------------------------------------------------
-# compute_metrics — new fields: eval_score, total_steps, by_length_bin
-# ---------------------------------------------------------------------------
+# compute_metrics - new fields: eval_score, total_steps, by_length_bin
 
 fake_results = [
     {"task_id": "task_001", "condition": "raw", "success": True,
@@ -59,9 +55,7 @@ assert metrics["by_length_bin"]["21-40"]["count"] == 1
 assert metrics["by_length_bin"]["41-80"]["count"] == 1
 print("\nby_length_bin grouping: OK")
 
-# ---------------------------------------------------------------------------
-# run_acon_compress — ACON compression with stub LLM
-# ---------------------------------------------------------------------------
+# run_acon_compress - ACON compression with stub LLM
 
 fake_steps = [
     {"t": 1, "thought": "navigate", "action": "click('home')",
@@ -87,9 +81,7 @@ assert acon_result["input_tokens"] > 0, "input_tokens must be > 0"
 assert acon_result["model"] == "stub", f"expected model='stub', got {acon_result['model']!r}"
 print("PASS")
 
-# ---------------------------------------------------------------------------
-# _perfect_retrieval_policy — retrieves top-k past steps by cosine similarity
-# ---------------------------------------------------------------------------
+# _perfect_retrieval_policy - retrieves top-k past steps by cosine similarity
 
 pr_steps = [
     {"t": 1, "thought": "navigate to shopping", "action": "goto('http://shop/')",
@@ -118,7 +110,7 @@ assert isinstance(result_full, str), "result must be str"
 # Retrieved context is non-empty (has past steps to retrieve from)
 assert len(result_full) > 0, "assembled_context should be non-empty"
 # Should not contain step 6 itself (only past steps t < 6 are in corpus)
-# Step t=6 is the current step being queried — its chunk should not appear
+# Step t=6 is the current step being queried - its chunk should not appear
 # (the corpus is steps with t < t_query = len(steps_so_far) = 6)
 print(f"  1-step fallback length: {len(result_1step)}")
 print(f"  6-step full context length: {len(result_full)}")

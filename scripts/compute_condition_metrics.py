@@ -1,11 +1,4 @@
-"""Compute aggregate metrics for any per-condition results.json.
-
-Generic counterpart to `scripts/compute_exp3_raw_metrics.py`. Reads a
-results.json produced by `scripts/build_condition_manifest.py` (or any
-schema-compatible source) and emits a metrics.json with overall,
-per-length-bin, per-site, and per-stop-reason success-rate breakdowns
-(95% Wilson CIs), plus `avg_tokens` and `avg_eval_score` summaries that the
-baselines table aggregator (`scripts/build_baselines_table.py`) consumes.
+"""Success rates (overall, per length bin, site, stop reason) with Wilson CIs.
 
 Usage:
     python scripts/compute_condition_metrics.py \\

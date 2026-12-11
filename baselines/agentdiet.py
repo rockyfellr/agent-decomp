@@ -1,29 +1,8 @@
-"""AgentDiet-style heuristic filtering baseline.
+"""AgentDiet-style trajectory filtering.
 
-Implements the core idea from the AgentDiet paper: remove expired and
-redundant items from the trajectory context to reduce token usage without
-losing decision-relevant information.
-
-Three filtering heuristics:
-
-1. **Expired action removal**: Navigation actions (goto, go_back,
-   go_forward, scroll, new_tab, tab_focus, close_tab) whose effects are
-   fully superseded by later actions are dropped.  For example, if the
-   agent navigated to page A then page B, the goto-A step is expired
-   because the agent is no longer on page A.
-
-2. **Redundant observation dedup**: If two consecutive steps have
-   observations whose Jaccard token overlap exceeds a threshold, the
-   earlier observation is replaced with a short pointer
-   "[see step {t} observation]" referencing the later one.
-
-3. **Failed-action compression**: Consecutive failed actions (parse_error
-   is not None) are collapsed into a single summary line rather than
-   keeping each failed step verbatim.
-
-These are pure trajectory transforms that take a step list and return a
-filtered step list.  They compose with other baselines (e.g. sliding
-window) and plug into the harness as a ContextPolicy.
+Drops navigation steps that later steps supersede, replaces near-duplicate
+consecutive observations with a pointer to the later one, and collapses runs
+of failed actions into one line. Takes a step list, returns a step list.
 """
 from __future__ import annotations
 

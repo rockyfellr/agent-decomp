@@ -1,26 +1,8 @@
-"""ReAct agent loop.
+"""ReAct agent: runs one WebArena task and writes its trajectory JSON.
 
-Single-episode runner. Given a WebArena task config file, this drives the
-vendored ScriptBrowserEnv with a Chain-of-Thought / ReAct-style prompt,
-emits a trajectory JSON conforming to trajectories/SPEC.md, and scores it
-with the upstream evaluator_router.
-
-This is the primary data source for the paper. Every Experiment 1 source
-trajectory, every Experiment 2 length bin, and every baseline condition is
-either a direct call to `run_episode` here or calls it through the research
-harness in harness/SPEC.md.
-
-Design notes:
-  - The agent maintains two parallel trajectory representations. The upstream
-    `Trajectory = list[StateInfo | Action]` is required by the scorer; our
-    SPEC.md list of step dicts is what we persist to disk. They are built
-    in lockstep and never diverge.
-  - Early-stop rules mirror upstream run.py: max_steps, K consecutive parse
-    failures, K consecutive identical actions. These map to the stop_reason
-    enum in trajectories/SPEC.md.
-  - Qwen3 `<think>` mode is off by default. Week 1 collection is cheaper
-    and easier to audit without it. Turning it on is a template swap, not a
-    code change — pass a different prompt JSON.
+Keeps upstream's Trajectory list (needed by the evaluator) alongside our own
+step dicts. Early stopping follows upstream run.py: max steps, repeated parse
+failures, repeated identical actions. Qwen3 thinking mode is off by default.
 """
 from __future__ import annotations
 
@@ -60,7 +42,7 @@ DEFAULT_PROMPT_PATH = Path(__file__).parent / "prompts" / "p_cot_id_actree_2s.js
 
 # Consecutive-failure and consecutive-repeat thresholds, matching upstream
 # run.py defaults. These drive the parse_failures and repeating_action
-# stop_reason values in trajectories/SPEC.md.
+# stop_reason values in the trajectory schema.
 _EARLY_STOP_K = 3
 _API_RETRY_ATTEMPTS = 5
 _API_RETRY_BASE_DELAY = 10  # seconds; doubles each attempt (10, 20, 40, 80, 160)
@@ -68,7 +50,7 @@ _API_RETRY_BASE_DELAY = 10  # seconds; doubles each attempt (10, 20, 40, 80, 160
 
 @dataclass
 class EpisodeConfig:
-    """Everything needed to run one task and emit a SPEC.md-conformant file."""
+    """Everything needed to run one task and emit a schema-conformant file."""
     config_file: str                 # WebArena task JSON path
     model: str                       # OpenRouter slug, e.g. qwen/qwen3.5-27b
     prompt_path: Path = DEFAULT_PROMPT_PATH
@@ -87,7 +69,7 @@ class EpisodeConfig:
 
 @dataclass
 class EpisodeResult:
-    """In-memory mirror of a trajectories/SPEC.md record."""
+    """In-memory mirror of a trajectory record."""
     task_id: int
     config_file: str
     sites: list[str]
@@ -180,13 +162,13 @@ def _is_repeat(a: str, b: str) -> bool:
 
 
 def run_episode(cfg: EpisodeConfig, *, out_path: str | Path | None = None) -> EpisodeResult:
-    """Run one task end-to-end and return its SPEC.md-shaped result.
+    """Run one task end-to-end and return its schema-shaped result.
 
     Opens a fresh ScriptBrowserEnv, resets to cfg.config_file, prompts the
     agent until one of the stop conditions fires, scores the resulting
     trajectory with evaluator_router, and (if out_path is provided) writes
     the JSON to disk. The returned EpisodeResult is the same record in
-    memory — callers that batch episodes can stream it into a list instead
+    memory - callers that batch episodes can stream it into a list instead
     of re-reading from disk.
 
     Never raises on expected failures (parse errors, repeat loops, env
@@ -439,7 +421,7 @@ def _make_step_dict(
     latency_ms: int,
     cost_usd: float | None = None,
 ) -> dict[str, Any]:
-    """Build one step record in the exact shape trajectories/SPEC.md requires."""
+    """Build one step record in the exact shape the trajectory schema requires."""
     d = {
         "t": t,
         "url": url,

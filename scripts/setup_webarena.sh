@@ -32,7 +32,7 @@
 
 set -euo pipefail
 
-# ---------- config ----------
+# config
 HOSTNAME_ARG="${1:-}"
 if [[ -z "$HOSTNAME_ARG" ]]; then
   echo "ERROR: pass the public hostname/IP as the first argument."
@@ -69,7 +69,7 @@ SMALL_IMAGES=(
 GITLAB_IMAGE="gitlab-populated-final-port8023"
 GITLAB_TAR="gitlab-populated-final-port8023.tar"
 
-# ---------- logging ----------
+# logging
 exec > >(tee -a "$LOG_FILE") 2>&1
 log()  { echo -e "\n[$(date +'%H:%M:%S')] >>> $*"; }
 step() { echo -e "\n================================================================"; log "$*"; echo "================================================================"; }
@@ -77,12 +77,12 @@ step() { echo -e "\n============================================================
 step "WebArena setup starting (host=$HOSTNAME)"
 log "Log file: $LOG_FILE"
 
-# ---------- 1. apt updates + basic tools ----------
+# 1. apt updates + basic tools
 step "1/8  Installing base packages"
 sudo apt-get update -y
 sudo apt-get install -y curl wget ca-certificates gnupg lsb-release jq
 
-# ---------- 2. install Docker ----------
+# 2. install Docker
 step "2/8  Installing Docker"
 if command -v docker >/dev/null 2>&1; then
   log "Docker already installed ($(docker --version)), skipping."
@@ -111,7 +111,7 @@ fi
 DOCKER="sudo docker"
 $DOCKER --version
 
-# ---------- 3. interleaved download→load→delete for small images ----------
+# 3. interleaved download->load->delete for small images
 # Processing one image at a time keeps peak disk low: only one tarball
 # exists on disk at any moment, and we delete it immediately after load.
 step "3/8  Downloading + loading small images (shopping / shopping_admin / forum)"
@@ -151,7 +151,7 @@ done
 
 step "4/8  Small images loaded"
 
-# ---------- 5. stream-load GitLab (~50 GB, doesn't fit on disk as tar + loaded) ----------
+# 5. stream-load GitLab (~50 GB, doesn't fit on disk as tar + loaded)
 step "5/8  Stream-loading GitLab directly into Docker (no tar on disk)"
 if $DOCKER image inspect "$GITLAB_IMAGE" >/dev/null 2>&1; then
   log "GitLab image '$GITLAB_IMAGE' already loaded, skipping."
@@ -176,7 +176,7 @@ fi
 log "Images currently loaded:"
 $DOCKER image ls | grep -E "shopping|gitlab|postmill" || true
 
-# ---------- 5. start containers ----------
+# 5. start containers
 step "6/8  Starting containers"
 
 # Helper: (re)start a container only if not already running
@@ -205,7 +205,7 @@ ensure_container gitlab          -p 8023:8023 \
 log "Waiting 60s for Shopping/Admin/Forum to warm up ..."
 sleep 60
 
-# ---------- 6. configure services with the public hostname ----------
+# 6. configure services with the public hostname
 step "7/8  Configuring services for host=$HOSTNAME"
 
 log "Configuring Shopping (Magento base URL)"
@@ -242,7 +242,7 @@ $DOCKER exec gitlab sed -i \
   "s|^external_url.*|external_url 'http://${HOSTNAME}:8023'|" /etc/gitlab/gitlab.rb
 $DOCKER exec gitlab gitlab-ctl reconfigure
 
-# ---------- 7. health check ----------
+# 7. health check
 step "8/8  Health check"
 sleep 5
 
@@ -275,7 +275,7 @@ echo "         http://${HOSTNAME}:7780"
 echo "         http://${HOSTNAME}:9999"
 echo "         http://${HOSTNAME}:8023"
 echo "    2. If GitLab returns 502, wait 2 min and try again (reconfigure"
-echo "       is slow). If it persists, see 'GitLab 502' in mds/DOCKER_WEBARENA.md."
+echo "       is slow)."
 echo "    3. Log out and log back in (or run 'newgrp docker') so your user"
 echo "       can run docker commands without sudo."
 echo "================================================================"

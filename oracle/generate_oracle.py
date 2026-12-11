@@ -74,7 +74,7 @@ def get_live_dom(page_url, use_stub=False, use_observation=False, observation=No
                          required when use_observation=True
 
     Returns:
-        string — accessibility tree / DOM snapshot
+        string - accessibility tree / DOM snapshot
 
     Full accessibility tree via CDP (Accessibility.getFullAXTree) will replace
     the HTTP GET once Rocky confirms the Playwright method. Until then, use
@@ -96,7 +96,7 @@ def get_live_dom(page_url, use_stub=False, use_observation=False, observation=No
             raise ValueError("observation must be provided when use_observation=True")
         return observation
 
-    # Live HTTP GET — returns raw HTML until CDP method is confirmed with Rocky
+    # Live HTTP GET - returns raw HTML until CDP method is confirmed with Rocky
     try:
         response = requests.get(page_url, timeout=10)
         response.raise_for_status()
@@ -176,7 +176,7 @@ def build_prompt_split(task_goal, trajectory, dom, t, version="v2",
     """
     template = load_prompt(version)
     if prefix_until_step is None:
-        # No split — the caller is just asking for the regular prompt.
+        # No split - the caller is just asking for the regular prompt.
         return build_prompt(task_goal, trajectory, dom, t, version,
                             observation, last_n_obs), ""
 

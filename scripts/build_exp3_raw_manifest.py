@@ -1,17 +1,7 @@
-"""Build the Experiment 3 raw-condition manifest from existing trajectories.
-
-Thin wrapper around `scripts/_manifest_lib.run_build` with raw-condition
-defaults. Tags every trajectory in `--data-dir` as Exp3 raw without modifying
-the source files. Emits three artifacts under `--out-dir`:
-
-  manifest.csv  -- full per-task table (one row per scanned trajectory)
-  results.json  -- list of result dicts in the shape harness.metrics expects
-  skipped.csv   -- anomaly rows (stop_reason in PIPELINE_ANOMALY_REASONS)
+"""build_condition_manifest with the Exp 3 raw defaults.
 
 Usage:
     python scripts/build_exp3_raw_manifest.py
-    python scripts/build_exp3_raw_manifest.py --data-dir trajectories/data \
-        --out-dir experiments/exp3/raw --condition raw --experiment-id exp3
 """
 from __future__ import annotations
 

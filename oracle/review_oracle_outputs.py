@@ -5,12 +5,12 @@ inspects each parsed oracle state, flags suspicious outputs, and
 prints a summary table.
 
 Flags:
-  P_EMPTY   — P_t is empty at step > 5 (agent should have done something)
-  F_NONEMPTY — F_t is non-empty (failure mode present — worth inspecting)
-  R_EMPTY   — R_t is empty (no remaining steps means task done or oracle confused)
-  E_SHORT   — e_t is under 50 chars (probably truncated or malformed)
-  K_EMPTY   — K_t is empty (no grounded facts extracted)
-  NO_PARSE  — parsed field is None (raw_response was not valid JSON)
+  P_EMPTY   - P_t is empty at step > 5 (agent should have done something)
+  F_NONEMPTY - F_t is non-empty (failure mode present - worth inspecting)
+  R_EMPTY   - R_t is empty (no remaining steps means task done or oracle confused)
+  E_SHORT   - e_t is under 50 chars (probably truncated or malformed)
+  K_EMPTY   - K_t is empty (no grounded facts extracted)
+  NO_PARSE  - parsed field is None (raw_response was not valid JSON)
 
 Usage:
     python oracle/review_oracle_outputs.py

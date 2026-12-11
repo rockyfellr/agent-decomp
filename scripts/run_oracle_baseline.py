@@ -29,7 +29,7 @@ def find_trajectory(task_id):
 
 
 def load_all_annotations():
-    """{(annotator, task_id): t_star_step} — all 4 annotators."""
+    """{(annotator, task_id): t_star_step} - all 4 annotators."""
     out = {}
     annotator_dirs = [
         ("annotator_1", "annotations/annotator_1"),

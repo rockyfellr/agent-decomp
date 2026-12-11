@@ -4,7 +4,7 @@ Single entry point for every LLM call the project makes: the ReAct agent,
 the fuzzy-match grader inside webarena/evaluation_harness, and eventually
 the oracle generator. Routes through https://openrouter.ai/api/v1 and
 returns usage metadata so callers can populate the per-step fields in
-trajectories/SPEC.md (prompt_tokens, completion_tokens, latency_ms) and so
+the trajectory schema (prompt_tokens, completion_tokens, latency_ms) and so
 batch runs can track spend against the OPENROUTER budget.
 
 Model slugs live in .env, not in code, so switching models is one edit.
@@ -83,7 +83,7 @@ def chat_completion(
     `messages` is the OpenAI chat format: list of {"role", "content"} dicts.
     `model` is an OpenRouter slug, e.g. "qwen/qwen3.5-27b". Caller is
     responsible for reading the slug from the environment if that is the
-    desired source — this function does not fall back to a default.
+    desired source - this function does not fall back to a default.
 
     Raises OpenRouterError on HTTP errors, timeouts, or malformed responses.
     Does not retry; retry policy belongs to the caller (the ReAct loop

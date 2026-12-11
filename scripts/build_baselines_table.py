@@ -1,23 +1,9 @@
-"""Aggregate per-condition metrics.json into the deliverable baselines table.
+"""Collect per-condition metrics.json into the baselines table (md + json).
 
-Reads metrics.json for the raw + self_generated Exp3 conditions and the five
-baselines (sliding_window, observation_masking, acon, agentdiet,
-perfect_retrieval). Emits two artifacts under `experiments/baselines/`:
-
-  baselines_table.md   -- markdown table for the writeup
-  baselines_table.json -- structured form for downstream plotting / regen
-
-Missing inputs are skipped with a warning (so the table can be regenerated
-mid-experiment as conditions land). Token figures come from
-metrics["tokens"]["avg_tokens"] (added by
-`scripts/compute_condition_metrics.py`); rows that lack it (e.g. an older
-metrics.json from before the avg_tokens upgrade) report `n/a`.
+Missing conditions are skipped with a warning.
 
 Usage:
     python scripts/build_baselines_table.py
-    python scripts/build_baselines_table.py \\
-        --out-md   experiments/baselines/baselines_table.md \\
-        --out-json experiments/baselines/baselines_table.json
 """
 from __future__ import annotations
 
@@ -165,7 +151,7 @@ def render_markdown(payload: dict) -> str:
     out.append("- `perfect_retrieval` uses live-time query semantics "
                "(`intent + current_observation`), not the strict-oracle query "
                "from `baselines/perfect_retrieval.py`. See "
-               "`experiments/baselines/README.md`.")
+               "`baselines/baseline_notes.txt`.")
 
     return "\n".join(out) + "\n"
 

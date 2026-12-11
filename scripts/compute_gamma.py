@@ -1,4 +1,4 @@
-"""Compute Gamma(L) — context gap by trajectory length bin.
+"""Compute Gamma(L) - context gap by trajectory length bin.
 
 Default inputs are the current per-condition results artifacts:
 

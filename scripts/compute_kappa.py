@@ -1,16 +1,7 @@
-"""Three-tier inter-annotator agreement.
+"""Inter-annotator agreement on failure class and t*.
 
-Reports:
-  failure_classification — Cohen's kappa, Gwet's AC1, raw agreement
-  t_star_step             — exact match, within-1, within-3, mean abs diff
-
-Tiers:
-  Tier 1 — Fleiss's kappa across all 4 annotators on the shared 20.
-  Tier 2 — Cohen + AC1 for Adithya (a1) vs Muhammad (a2) on their 40.
-  Tier 3 — Cohen + AC1 for Marlin  (a3) vs Rocky    (a4) on their 40.
-
-Writes a JSON summary to experiments/kappa_results.json so paper tables
-read from a single file instead of scraping stdout.
+Fleiss across all four annotators on the shared 20, Cohen's kappa and
+Gwet's AC1 for each annotator pair. Writes experiments/kappa_results.json.
 """
 import json
 import os
@@ -20,9 +11,7 @@ from collections import Counter
 sys.path.insert(0, '.')
 from harness.metrics import compute_cohens_kappa
 
-# ---------------------------------------------------------------------------
 # Annotation overlap structure (matches the actual handouts)
-# ---------------------------------------------------------------------------
 
 SHARED_20 = [28, 49, 102, 103, 104, 159, 171, 178, 181, 241,
              12, 13, 27, 62, 114, 142, 162, 169, 239, 273]
@@ -54,9 +43,7 @@ ANNOTATOR_NAMES = {
 OUT_PATH = 'experiments/kappa_results.json'
 
 
-# ---------------------------------------------------------------------------
 # Loaders
-# ---------------------------------------------------------------------------
 
 def load(dir_path):
     """Return {trajectory_id_str: {'class': str|None, 't_star': int|None}}."""
@@ -82,12 +69,10 @@ def _normalise_ids(id_list):
     return set(str(t).replace('task_', '') for t in id_list)
 
 
-# ---------------------------------------------------------------------------
 # Agreement metrics
-# ---------------------------------------------------------------------------
 
 def gwets_ac1(labels_a, labels_b):
-    """Gwet's AC1 — robust to class-prevalence skew, unlike Cohen's kappa.
+    """Gwet's AC1 - robust to class-prevalence skew, unlike Cohen's kappa.
 
     For 2-category labels with C categories Q (the chance-agreement term):
         AC1 = (p_o - p_e) / (1 - p_e)
@@ -152,9 +137,7 @@ def t_star_stats(pairs):
     }
 
 
-# ---------------------------------------------------------------------------
 # Reports
-# ---------------------------------------------------------------------------
 
 def report_pair(name_a, ann_a, name_b, ann_b, task_ids, log):
     target = _normalise_ids(task_ids)
@@ -251,9 +234,7 @@ def report_fleiss(all_anns, task_ids, log):
         print(f'    {k}: kappa={v["cohens_kappa"]}  AC1={v["gwets_ac1"]}  raw={v["raw_agreement"]}  n={v["n"]}')
 
 
-# ---------------------------------------------------------------------------
 # Main
-# ---------------------------------------------------------------------------
 
 def main():
     all_anns = {}

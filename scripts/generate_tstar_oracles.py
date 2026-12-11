@@ -4,7 +4,7 @@ Reads each annotations/annotator_<N>/task_<id>.json, looks up the trajectory
 (oracle_copies/ preferred, falls back to data/), calls the oracle at the
 annotated t*, and saves to oracle/outputs/tstar/annotator_<N>/<id>_tstar.json.
 
-Idempotent — skips any (annotator, task) whose output file already exists.
+Idempotent - skips any (annotator, task) whose output file already exists.
 Skips t*=0 annotations (annotator flagged the task as unsolvable from the
 start; Exp 1 interventions at t*=0 are handled separately).
 

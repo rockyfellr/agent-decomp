@@ -1,15 +1,5 @@
-"""Compute the human-attribution rate alpha_hat_human_context (Proposal Section 2.3).
-
-For every failed-trajectory annotation, count how many annotators classified
-the failure as 'context-caused' vs 'capability-caused'. The rate is reported
-per-annotator and pooled, so it can be compared against alpha_context from
-the oracle intervention (compute_alpha.py) for the convergent-validity check.
-
-Annotation schema (one file per task per annotator):
-    annotations/<annotator>/task_<id>.json
-        failure_classification: "context-caused" | "capability-caused" | other
-
-Outputs experiments/alpha_human_results.json.
+"""Fraction of failures annotators labeled context-caused, per annotator and
+pooled. Writes experiments/alpha_human_results.json.
 """
 import json
 import os

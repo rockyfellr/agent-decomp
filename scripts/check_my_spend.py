@@ -1,17 +1,7 @@
-"""Self-report your OpenRouter key usage + local cost-tracked spend.
-
-Each teammate runs this once and pastes the output back, so we can
-reconcile $5,850 of total account spend against per-key spend and
-locally-tracked spend per machine.
+"""Print your OpenRouter key usage and locally tracked spend. Read-only.
 
 Usage:
     python scripts/check_my_spend.py
-
-Reads OPENROUTER_API_KEY from .env (or env var).
-Calls https://openrouter.ai/api/v1/auth/key (shows YOUR key only —
-no access to other keys on the account).
-
-NOTHING is sent or modified. Read-only.
 """
 import json
 import os

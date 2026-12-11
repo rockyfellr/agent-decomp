@@ -1,24 +1,10 @@
-"""Exp 1 generalizability run with GPT-5.2 as the task agent.
+"""Exp 1 with GPT-5.2 as the task agent on a 100-task subset.
 
-Per proposal §3 (Model generalizability): run Experiment 1 (oracle full +
-env-only) on a 100-task subset using GPT-5.2 as the task agent. The
-oracle generator (Claude Sonnet 4.6) and the t* labels stay the same —
-only the agent that resumes after t* changes.
+Reuses the existing t* oracles and annotations; only the agent that resumes
+after t* changes. Runs full-oracle and env-only for each (task, annotator).
+Tasks are stratified across length bins.
 
-This script reuses the existing tstar oracle outputs and annotations.
-For each (task, annotator) pair where we have a t* oracle, it runs
-two interventions with the GPT-5.2 model:
-  - full oracle (replacement_context = serialized oracle state)
-  - env_only   (replacement_context = '', env_only=True)
-
-Output: experiments/oracle_baseline_gpt52/<task>_<annotator>_tstar_<cond>_result.json
-
-Subset selection:
-  --subset-size N  Pick N tasks stratified across length bins (default 100).
-                   Pulled from experiments/tstar_resolved.json (the
-                   annotated set). If N exceeds available, uses all.
-
-Usage on the VM:
+Usage:
   python scripts/run_generalizability.py --subset-size 100 \
       --model openai/gpt-5.2 --max-cost-usd 400
 """

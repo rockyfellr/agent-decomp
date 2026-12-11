@@ -41,7 +41,6 @@ echo "==== run_remaining started $(date -u +%FT%TZ) ====" | tee -a "$LOG"
 
 stage() { echo -e "\n=== STAGE $1: $2 ===" | tee -a "$LOG"; }
 
-# -----------------------------------------------------------------------------
 stage "PRE" "Preflight dependencies, WebArena, and OpenRouter"
 PREFLIGHT_ARGS=()
 if [ "$SKIP_GPT52" -eq 1 ]; then
@@ -49,7 +48,6 @@ if [ "$SKIP_GPT52" -eq 1 ]; then
 fi
 python scripts/preflight_remaining.py "${PREFLIGHT_ARGS[@]}" 2>&1 | tee -a "$LOG"
 
-# -----------------------------------------------------------------------------
 stage 0 "Refresh Exp 3 raw manifest from current raw trajectories"
 python scripts/build_exp3_raw_manifest.py \
     --data-dir "$RAW_DATA_DIR" \
@@ -60,21 +58,17 @@ python scripts/compute_condition_metrics.py \
     --results experiments/exp3/raw/results.json \
     --out     experiments/exp3/raw/metrics.json 2>&1 | tee -a "$LOG"
 
-# -----------------------------------------------------------------------------
 stage 1 "Generate t*-specific oracle states for all 4 annotators"
 python scripts/generate_tstar_oracles.py 2>&1 | tee -a "$LOG"
 
-# -----------------------------------------------------------------------------
 stage 2 "Run Exp 1 oracle + env_only at resolved primary t*"
 python scripts/run_oracle_baseline.py --mode primary 2>&1 | tee -a "$LOG"
 
-# -----------------------------------------------------------------------------
 stage 3 "Recompute kappa, primary alpha, upper-bound alpha"
 python scripts/build_tstar_resolved.py 2>&1 | tee -a "$LOG"
 python scripts/compute_kappa.py        2>&1 | tee -a "$LOG"
 python scripts/compute_alpha.py        2>&1 | tee -a "$LOG"
 
-# -----------------------------------------------------------------------------
 stage 4 "Run 5 baselines on Exp 3 raw manifest"
 for COND in sliding_window observation_masking acon agentdiet perfect_retrieval; do
   echo "--- baseline: $COND ---" | tee -a "$LOG"
@@ -92,7 +86,6 @@ for COND in sliding_window observation_masking acon agentdiet perfect_retrieval;
       --out     "experiments/baselines/${COND}/metrics.json" 2>&1 | tee -a "$LOG"
 done
 
-# -----------------------------------------------------------------------------
 stage 5 "Run Exp 3 self-generated state (StateAct) on full task suite"
 python scripts/run_condition_batch.py --condition self_generated \
     --task-list experiments/exp3/raw/manifest.csv \
@@ -107,7 +100,6 @@ python scripts/compute_condition_metrics.py \
     --results experiments/exp3/self_generated/results.json \
     --out     experiments/exp3/self_generated/metrics.json 2>&1 | tee -a "$LOG"
 
-# -----------------------------------------------------------------------------
 stage 6 "Run Exp 3 oracle-external (prompt-cached oracle) on full suite"
 python scripts/run_condition_batch.py --condition oracle_external \
     --task-list experiments/exp3/raw/manifest.csv \
@@ -122,7 +114,6 @@ python scripts/compute_condition_metrics.py \
     --results experiments/exp3/oracle_external/results.json \
     --out     experiments/exp3/oracle_external/metrics.json 2>&1 | tee -a "$LOG"
 
-# -----------------------------------------------------------------------------
 if [ "$SKIP_GPT52" -eq 0 ]; then
   stage 7 "Run Exp 1 generalizability on 100-task subset with GPT-5.2"
   python scripts/run_generalizability.py \
@@ -133,7 +124,6 @@ else
   echo "Skipping STAGE 7 (--skip-gpt52)" | tee -a "$LOG"
 fi
 
-# -----------------------------------------------------------------------------
 stage 8 "Final analysis: Gamma(L), delta_synth, baselines table"
 python scripts/compute_gamma.py        2>&1 | tee -a "$LOG"
 python scripts/build_baselines_table.py 2>&1 | tee -a "$LOG"

@@ -1,4 +1,4 @@
-"""Plot Gamma(L) — two-panel publication figure from gamma_results.json.
+"""Plot Gamma(L) - two-panel publication figure from gamma_results.json.
 
 Usage:
     python scripts/plot_gamma.py
@@ -82,7 +82,7 @@ def main():
     x = np.arange(len(present_bins))
     w = 0.38
 
-    # ── Panel 1: paired bars ──────────────────────────────────────────────────
+    # Panel 1: paired bars
     ax1.bar(x - w / 2, accs_raw,    w, color="#888888", label="Raw")
     ax1.bar(x + w / 2, accs_oracle, w, color="#1f77b4", label="Oracle")
     ax1.set_xticks(x)
@@ -99,7 +99,7 @@ def main():
             ax1.text(x[i], -0.07, f"n={n}", ha="center", va="top",
                      fontsize=8, transform=ax1.get_xaxis_transform())
 
-    # ── Panel 2: gamma line ───────────────────────────────────────────────────
+    # Panel 2: gamma line
     ax2.axhline(0, color="gray", linestyle="--", linewidth=1, zorder=1)
     ax2.plot(x, gammas, color="#d62728", marker="o",
              linewidth=2, markersize=8, zorder=2)

@@ -49,7 +49,7 @@ Baselines (High-level)
     Add --dry-run to print prompts only (no API calls).
 - Harness follow-up (not in this package): wire a context_policy that calls
   compress_trajectory during rollouts so paired trajectories can be produced
-  automatically; see harness/SPEC.md.
+  automatically; see harness/evaluator.py.
 
 6) Perfect retrieval baseline (baselines/perfect_retrieval.py)
 - Oracle upper bound: at simulated decision time for SPEC step t, embed each

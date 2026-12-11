@@ -1,20 +1,7 @@
-"""Alpha decomposition with primary and upper-bound estimates.
+"""Alpha decomposition from experiments/oracle_baseline/ results.
 
-Reads experiments/oracle_baseline/ result files. Each file is named:
-    <task_id>_<annotator>_tstar_oracle_result.json
-    <task_id>_<annotator>_tstar_envonly_result.json
-
-Two views:
-  primary       — uses the LATER of paired t* (proposal §2.2 default).
-                  This deflates recovery rate (less time to recover) so
-                  alpha_context is a lower bound.
-  upper_bound   — uses the EARLIER of paired t* — gives the maximum
-                  possible alpha_context.
-
-If even the upper-bound shows alpha_capability dominant, the headline
-result is robust to the t*-selection convention.
-
-Output: experiments/alpha_results.json with both views.
+Reports two views: primary (later t* of an annotator pair) and upper bound
+(earlier t*). Writes experiments/alpha_results.json.
 """
 import json
 import os
@@ -26,7 +13,7 @@ BASELINE_DIR = 'experiments/oracle_baseline'
 RESOLVED_PATH = 'experiments/tstar_resolved.json'
 OUT_PATH = 'experiments/alpha_results.json'
 
-# Tasks with broken trajectories or stale annotations — keep narrow.
+# Tasks with broken trajectories or stale annotations - keep narrow.
 EXCLUDED_TASKS = set()
 
 
@@ -57,7 +44,7 @@ def load_results():
 
 
 def alpha_for(picked_pairs, results):
-    """picked_pairs: iterable of (task_id, annotator) — pick those results.
+    """picked_pairs: iterable of (task_id, annotator) - pick those results.
     Returns alpha decomposition or None if too few pairs.
     """
     def usable(r):
@@ -113,7 +100,7 @@ def main():
     for tid, info in resolved.items():
         earlier_t = info['earlier_t_star']
         if earlier_t is None:
-            # singleton — use the only annotator (also goes in earlier set as same value)
+            # singleton - use the only annotator (also goes in earlier set as same value)
             earlier_t = info['primary_t_star']
         for ann in info['annotators']:
             ann_path = f'annotations/{ann}/task_{tid}.json'

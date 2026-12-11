@@ -1,13 +1,9 @@
-"""Evaluation harness — single entry point for every experimental condition.
+"""Evaluation harness for all experimental conditions.
 
-Implements the three functions from harness/SPEC.md:
-
-  run_episode       — fresh rollout under a condition
-  run_intervention  — Exp 1 replay-and-intervene
-  evaluate_batch    — run_episode across a list of tasks
-  compute_metrics   — aggregate results
-
-Plus the ACON compression helper from Marlin's earlier stub.
+  run_episode       fresh rollout under a condition
+  run_intervention  Exp 1 replay-and-intervene
+  evaluate_batch    run_episode over a task list
+  compute_metrics   aggregate results
 """
 from __future__ import annotations
 
@@ -37,9 +33,7 @@ from llm.config import AGENT_MODEL
 load_dotenv()
 
 
-# ---------------------------------------------------------------------------
 # ACON stub (preserved from Marlin's original)
-# ---------------------------------------------------------------------------
 
 def _stub_llm(msg: str) -> str:
     return "### COMPRESSED_CONTEXT\n" + msg[:500]
@@ -76,9 +70,7 @@ def run_acon_compress(
     }
 
 
-# ---------------------------------------------------------------------------
 # Context policies
-# ---------------------------------------------------------------------------
 
 _INTERVENTION_HISTORY_STEPS = int(os.environ.get("INTERVENTION_HISTORY_STEPS", "12"))
 _INTERVENTION_THOUGHT_CHARS = int(os.environ.get("INTERVENTION_THOUGHT_CHARS", "500"))
@@ -142,7 +134,7 @@ def _build_intervention_context(
 def _identity_policy(
     steps_so_far: list[dict], current_observation: str, intent: str
 ) -> str:
-    """Raw context — full step history serialized as-is."""
+    """Raw context - full step history serialized as-is."""
     return serialize_trajectory(steps_so_far)
 
 
@@ -327,9 +319,7 @@ def _build_context_policy(
         raise ValueError(f"Unknown policy: {policy_name}")
 
 
-# ---------------------------------------------------------------------------
 # run_episode
-# ---------------------------------------------------------------------------
 
 def run_episode(
     condition: str,
@@ -353,7 +343,7 @@ def run_episode(
     the condition's context policy to transform the step history before
     each prompt.
 
-    Returns a dict conforming to trajectories/SPEC.md.
+    Returns a dict conforming to the trajectory schema.
     """
     global _LAST_POLICY_COST_USD
 
@@ -686,9 +676,7 @@ def run_episode(
     return result_dict
 
 
-# ---------------------------------------------------------------------------
 # run_intervention (Experiment 1)
-# ---------------------------------------------------------------------------
 
 def run_intervention(
     trajectory_path: str,
@@ -705,14 +693,14 @@ def run_intervention(
 ) -> dict:
     """Replay a stored trajectory to t_star, then resume with replaced context.
 
-    Semantics (from harness/SPEC.md):
+    Semantics (harness spec):
     1. Load stored trajectory, open a fresh env from its config_file.
     2. Replay steps 1..t_star-1 by feeding stored actions through env.step.
     3. At t_star, resume the agent with replacement_context (oracle state)
        substituted for the step-log serialization, OR with the raw context
        if env_only=True (environment-only control).
     4. Continue the normal loop from t_star until stop/max_steps.
-    5. Score and emit a SPEC.md-conformant trajectory.
+    5. Score and emit a schema-conformant trajectory.
 
     env_only=True is the environment-only control: env is restored to the
     correct state at t_star but the agent keeps its raw trajectory context.
@@ -1037,9 +1025,7 @@ def run_intervention(
     return result_dict
 
 
-# ---------------------------------------------------------------------------
 # evaluate_batch
-# ---------------------------------------------------------------------------
 
 _API_LIMIT_MARKERS = (
     "Key limit exceeded",
@@ -1163,9 +1149,7 @@ def evaluate_batch(
     return results
 
 
-# ---------------------------------------------------------------------------
 # compute_metrics
-# ---------------------------------------------------------------------------
 
 def compute_metrics(results: list[dict]) -> dict:
     """Compute aggregate metrics from a list of run_episode outputs."""
@@ -1198,7 +1182,7 @@ def compute_metrics(results: list[dict]) -> dict:
             continue
         bin_key = _length_bin(total_steps)
         if bin_key is None:
-            # Trajectory length outside proposal bins (>80 steps) — not aggregated.
+            # Trajectory length outside proposal bins (>80 steps) - not aggregated.
             continue
         bins.setdefault(bin_key, []).append(r)
 
