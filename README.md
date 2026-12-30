@@ -1,8 +1,5 @@
 # Causal Decomposition of LLM Agent Failure via Oracle-State Intervention
 
-[![EMNLP 2026](https://img.shields.io/badge/EMNLP_2026-REALM_Workshop-ED1C24)](https://aclanthology.org/2026.realm-1.6/)
-[![NeurIPS 2026](https://img.shields.io/badge/NeurIPS_2026-Workshop_Poster-5B2C8D)](https://neurips.cc/virtual/2026/loc/sydney/172976)
-
 LLM agents degrade as trajectories lengthen, and most context management methods assume that context degradation is the primary bottleneck. This repository contains an oracle-state intervention framework that tests this assumption: at the point of failure, the agent's accumulated history is replaced with ground-truth structured state, and recovery is measured.
 
 Across 420 failed WebArena trajectories from Qwen3.5-27B and GPT-5.2, replacing context after failure recovers under 10% of failed trajectories, while continuously maintained oracle state improves success by 19–38%. Post hoc context repair rarely rescues failed agents, and progress on agentic systems will require improving planning and execution alongside context engineering.
